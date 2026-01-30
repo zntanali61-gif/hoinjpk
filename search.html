@@ -1,0 +1,65 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5>البحث في الأرشيف</h5>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('search') }}" method="GET" class="d-flex">
+                    <input class="form-control me-2 ms-2" type="search" name="q" placeholder="ابحث برقم الوارد/الصادر، الجهة، أو الموضوع" aria-label="Search" value="{{ query if query else '' }}">
+                    <button class="btn btn-outline-success" type="submit">بحث</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if query %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">نتائج الوارد</div>
+            <div class="card-body">
+                {% if results_incoming %}
+                <ul class="list-group">
+                    {% for item in results_incoming %}
+                    <li class="list-group-item">
+                        <a href="{{ url_for('incoming_detail', id=item.id) }}">{{ item.serial_number }} - {{ item.subject }}</a>
+                        <br>
+                        <small class="text-muted">{{ item.sender_entity }} | {{ item.receipt_date.strftime('%Y-%m-%d') }}</small>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">لا توجد نتائج في الوارد.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">نتائج الصادر</div>
+            <div class="card-body">
+                {% if results_outgoing %}
+                <ul class="list-group">
+                    {% for item in results_outgoing %}
+                    <li class="list-group-item">
+                        <a href="{{ url_for('outgoing_detail', id=item.id) }}">{{ item.serial_number }} - {{ item.subject }}</a>
+                        <br>
+                        <small class="text-muted">{{ item.recipient_entity }} | {{ item.issue_date.strftime('%Y-%m-%d') }}</small>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">لا توجد نتائج في الصادر.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

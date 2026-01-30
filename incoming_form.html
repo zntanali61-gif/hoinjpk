@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5>تسجيل وارد جديد</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">الجهة المرسلة</label>
+                            <input type="text" class="form-control" name="sender_entity" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">رقم كتاب الجهة</label>
+                            <input type="text" class="form-control" name="sender_ref_number">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">تاريخ كتاب الجهة</label>
+                            <input type="date" class="form-control" name="sender_ref_date">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">الموضوع</label>
+                            <input type="text" class="form-control" name="subject" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">الملاحظات</label>
+                        <textarea class="form-control" name="notes" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">المرفقات (PDF/صورة)</label>
+                            <input type="file" class="form-control" name="attachment">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">إحالة إلى</label>
+                            <select class="form-select" name="refer_to">
+                                <option value="">اختر الإدارة...</option>
+                                <option value="General">الإدارة العامة</option>
+                                <option value="HR">الموارد البشرية</option>
+                                <option value="IT">تقنية المعلومات</option>
+                                <option value="Finance">المالية</option>
+                                <option value="Legal">الشؤون القانونية</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success">حفظ وتسجيل</button>
+                    <a href="{{ url_for('incoming_list') }}" class="btn btn-secondary">إلغاء</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

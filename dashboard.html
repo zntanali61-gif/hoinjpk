@@ -1,0 +1,88 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h3>{{ incoming_today }}</h3>
+                <p>وارد اليوم</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h3>{{ incoming_month }}</h3>
+                <p>وارد الشهر</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h3>{{ outgoing_count }}</h3>
+                <p>إجمالي الصادر</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body text-center">
+                <h3>{{ late_transactions }}</h3>
+                <p>معاملات متأخرة</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>المعاملات المحالة إلي ({{ current_user.department }})</h5>
+            </div>
+            <div class="card-body">
+                {% if my_referrals %}
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>النوع</th>
+                            <th>من إدارة</th>
+                            <th>ملاحظات</th>
+                            <th>التاريخ</th>
+                            <th>الإجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ref in my_referrals %}
+                        <tr>
+                            <td>
+                                {% if ref.transaction_type == 'incoming' %}
+                                <span class="badge bg-primary">وارد</span>
+                                {% else %}
+                                <span class="badge bg-success">صادر</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ ref.from_dept }}</td>
+                            <td>{{ ref.notes }}</td>
+                            <td>{{ ref.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>
+                                {% if ref.transaction_type == 'incoming' %}
+                                <a href="{{ url_for('incoming_detail', id=ref.incoming_id) }}" class="btn btn-sm btn-info">عرض</a>
+                                {% else %}
+                                <a href="{{ url_for('outgoing_detail', id=ref.outgoing_id) }}" class="btn btn-sm btn-info">عرض</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted text-center">لا توجد إحالات جديدة.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

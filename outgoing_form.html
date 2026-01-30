@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5>تسجيل صادر جديد</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">الجهة المرسل إليها</label>
+                        <input type="text" class="form-control" name="recipient_entity" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">الموضوع</label>
+                        <input type="text" class="form-control" name="subject" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">نص الخطاب</label>
+                        <textarea class="form-control" name="body" rows="5"></textarea>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">مرتبط بوارد؟ (اختياري)</label>
+                            <select class="form-select" name="linked_incoming_id">
+                                <option value="">لا يوجد ارتباط</option>
+                                {% for inc in incomings %}
+                                <option value="{{ inc.id }}">{{ inc.serial_number }} - {{ inc.subject }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">طريقة الإرسال</label>
+                            <select class="form-select" name="send_method">
+                                <option value="Manual">يدوي</option>
+                                <option value="Mail">بريد</option>
+                                <option value="Email">إيميل</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">المرفقات (PDF/صورة)</label>
+                        <input type="file" class="form-control" name="attachment">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success">حفظ وتسجيل</button>
+                    <a href="{{ url_for('outgoing_list') }}" class="btn btn-secondary">إلغاء</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

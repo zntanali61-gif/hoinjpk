@@ -1,0 +1,109 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between">
+                <h5>تفاصيل الوارد: {{ incoming.serial_number }}</h5>
+                <span class="badge bg-light text-dark">{{ incoming.status }}</span>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>تاريخ الورود:</strong> {{ incoming.receipt_date.strftime('%Y-%m-%d') }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>الجهة المرسلة:</strong> {{ incoming.sender_entity }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>رقم المرجع:</strong> {{ incoming.sender_ref_number or '-' }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>تاريخ المرجع:</strong> {{ incoming.sender_ref_date or '-' }}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <strong>الموضوع:</strong>
+                    <p class="border p-2 bg-light">{{ incoming.subject }}</p>
+                </div>
+                <div class="mb-3">
+                    <strong>الملاحظات:</strong>
+                    <p>{{ incoming.notes or 'لا توجد ملاحظات' }}</p>
+                </div>
+                {% if incoming.attachment_path %}
+                <div class="mb-3">
+                    <strong>المرفقات:</strong>
+                    <a href="{{ url_for('static', filename='uploads/' + incoming.attachment_path) }}" target="_blank" class="btn btn-sm btn-outline-info">عرض المرفق</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>سجل الإحالات</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>من</th>
+                            <th>إلى</th>
+                            <th>التاريخ</th>
+                            <th>ملاحظات</th>
+                            <th>بواسطة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ref in incoming.referrals %}
+                        <tr>
+                            <td>{{ ref.from_dept }}</td>
+                            <td>{{ ref.to_dept }}</td>
+                            <td>{{ ref.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>{{ ref.notes }}</td>
+                            <td>{{ ref.user.username }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h5>إجراء إحالة جديدة</h5>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('add_referral') }}" method="POST">
+                    <input type="hidden" name="type" value="incoming">
+                    <input type="hidden" name="id" value="{{ incoming.id }}">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">إلى إدارة</label>
+                        <select class="form-select" name="to_dept" required>
+                            <option value="">اختر...</option>
+                            <option value="General">الإدارة العامة</option>
+                            <option value="HR">الموارد البشرية</option>
+                            <option value="IT">تقنية المعلومات</option>
+                            <option value="Finance">المالية</option>
+                            <option value="Legal">الشؤون القانونية</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">ملاحظات الإحالة</label>
+                        <textarea class="form-control" name="notes" rows="3"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-warning w-100">إحالة</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

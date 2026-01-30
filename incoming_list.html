@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>سجل الوارد</h2>
+    <a href="{{ url_for('incoming_new') }}" class="btn btn-primary">تسجيل وارد جديد</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>رقم الوارد</th>
+                    <th>التاريخ</th>
+                    <th>الجهة المرسلة</th>
+                    <th>الموضوع</th>
+                    <th>الإدارة الحالية</th>
+                    <th>الحالة</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in incomings.items %}
+                <tr>
+                    <td>{{ item.serial_number }}</td>
+                    <td>{{ item.receipt_date.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ item.sender_entity }}</td>
+                    <td>{{ item.subject }}</td>
+                    <td>{{ item.current_department }}</td>
+                    <td>
+                        <span class="badge {% if item.status == 'New' %}bg-success{% elif item.status == 'In Progress' %}bg-warning{% else %}bg-secondary{% endif %}">
+                            {{ item.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('incoming_detail', id=item.id) }}" class="btn btn-sm btn-outline-primary">تفاصيل</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <!-- Pagination -->
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if incomings.has_prev %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('incoming_list', page=incomings.prev_num) }}">السابق</a></li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">السابق</span></li>
+                {% endif %}
+                
+                <li class="page-item disabled"><span class="page-link">صفحة {{ incomings.page }} من {{ incomings.pages }}</span></li>
+                
+                {% if incomings.has_next %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('incoming_list', page=incomings.next_num) }}">التالي</a></li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">التالي</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+</div>
+{% endblock %}
